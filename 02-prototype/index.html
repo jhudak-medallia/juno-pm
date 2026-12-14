@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juno one-pager drafter</title>
+<meta name="claude:search" content="A prototype tool that turns a product manager's voice note or written notes into a one-page brief. You dictate, paste or upload notes in any format, supply a team context file and a writing-style profile, and it drafts a one-pager where every fact links to a context entry, followed by drafting notes that flag gaps and conflicts. Dark desk with a white paper sheet, like a document editor with citations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--mute:#c9bcd6;--dusk:#8f7aa8;--rose:#ff8fa3;--line:#3a2a42;--panel:#24172b;--paper:#fff;--pink:#14161a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;padding-bottom:0}
+h1{font:300 clamp(32px,4.4vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0}
+header p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.work{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);max-width:1400px}
+@media(min-width:960px){.work{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font:600 15px Inter,sans-serif;padding:10px 12px;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--rose)}
+.pane{display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.pane.on{display:block}
+.pane label{display:block;font-weight:600;margin-bottom:6px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+textarea{width:100%;min-height:340px;resize:vertical;background:#140b18;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px;font:16px/1.5 Inter,sans-serif}
+textarea:focus,button:focus-visible,select:focus{outline:2px solid var(--rose);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+button.btn,select{min-height:44px;border-radius:8px;font:600 15px Inter,sans-serif;padding:0 16px;cursor:pointer}
+button.btn{background:transparent;color:var(--ink);border:1px solid var(--dusk)}
+button.go{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-size:16px;padding:0 22px}
+button.btn:disabled{opacity:.5;cursor:not-allowed}
+select{background:#140b18;color:var(--ink);border:1px solid var(--line);font-size:16px}
+#mic[hidden]{display:none}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+label.btn.up{display:inline-flex;align-items:center;margin:0;border:1px solid var(--dusk);border-radius:8px;padding:0 16px;min-height:44px;font:600 15px Inter,sans-serif;cursor:pointer}
+#file:focus-visible+label{outline:2px solid var(--rose);outline-offset:2px}
+textarea.drop{border-color:var(--rose);background:#2d1d35}
+#mic.live{background:var(--rose);color:#1a0f1f}
+#status{color:var(--mute);font-size:14px;min-height:22px;margin:10px 0 0}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--mute);min-height:32px}
+.sheet{background:var(--paper);color:var(--pink);border-radius:6px;padding:clamp(20px,4vw,48px);box-shadow:0 20px 60px #0008}
+.sheet h2{font:600 clamp(26px,3vw,36px)/1.1 "Inter Tight",Inter,sans-serif;margin:0 0 4px}
+.sheet .by{color:#5b5560;font-size:14px;margin:0 0 18px}
+.sheet h3{font:600 17px/1.3 "Inter Tight",Inter,sans-serif;margin:22px 0 6px;color:#3b2145}
+.sheet ul{margin:0;padding-left:20px}
+.sheet li,.sheet p{margin:0 0 6px}
+.cite{display:inline-block;margin-left:4px;font:600 12px/1 Inter,sans-serif;padding:4px 6px;border-radius:4px;border:0;background:#f6e3ef;color:#7a1f47;cursor:pointer;vertical-align:1px;min-height:22px}
+.cite.vn{background:#ece8f2;color:#4a3d5c}
+.cite.bad{background:#ffd9d9;color:#9b0000;text-decoration:line-through}
+.str{display:inline-block;font:600 13px Inter,sans-serif;padding:3px 8px;border-radius:99px;background:#3b2145;color:#fff}
+.notes{margin-top:28px;border-top:2px dashed #d6ccdc;padding-top:18px}
+.notes h3:first-child{margin-top:0}
+.notes .tag{font-size:13px;color:#7a1f47;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;border-bottom:1px solid #e6dfea;padding:6px 8px 6px 0;vertical-align:top}
+.scroll{overflow-x:auto}
+.flag{border-left:3px solid #c2185b;padding:6px 10px;margin:0 0 8px;background:#fbf0f5}
+.flag.cf{border-color:#e07a00;background:#fff5e8}
+.flag.wk{border-color:#8f7aa8;background:#f4f0f8}
+#peek{position:sticky;bottom:12px;margin-top:14px;background:#2d1d35;color:#fff;border:1px solid var(--dusk);border-radius:8px;padding:12px 14px;font-size:15px}
+#peek[hidden]{display:none}
+#peek b{color:var(--rose)}
+.refuse{background:#fbf0f5;border-left:3px solid #c2185b;padding:14px}
+.sample{color:var(--mute);font-size:13px;margin:8px 0 0}
+.badcite{color:#9b0000;font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1>Notes to one-pager</h1>
+    <p>Juno drafts your one-pager for Friday's product review from your voice note or written notes: facts only from the team context file, written in your voice. Every fact links to its source.</p>
+  </div>
+</header>
+
+<main class="band work">
+  <section aria-label="Inputs">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-note" aria-selected="true" data-p="p-note">1 · Your notes</button>
+      <button role="tab" id="t-ctx" aria-selected="false" data-p="p-ctx">2 · Team context</button>
+      <button role="tab" id="t-voice" aria-selected="false" data-p="p-voice">3 · My voice</button>
+    </div>
+
+    <div class="pane on" id="p-note" role="tabpanel">
+      <label for="note">Voice note or written notes</label>
+      <p class="hint">Dictate, paste, or upload text files. Any format works: a voice transcript, rough bullets, a half-written draft.</p>
+      <textarea id="note"></textarea>
+      <div class="row">
+        <button class="btn" id="mic" hidden>Dictate</button>
+        <input type="file" id="file" multiple accept="text/*,.txt,.md,.markdown,.vtt,.srt,.rtf,.csv,.json,.log">
+        <label class="btn up" for="file">Upload text files</label>
+        <button class="btn" id="clear">Clear</button>
+      </div>
+      <p class="hint" style="margin-top:8px">You can also drop files onto the box. Files are added to your notes, so you can mix voice and text.</p>
+    </div>
+
+    <div class="pane" id="p-ctx" role="tabpanel">
+      <label for="ctx">Team context file</label>
+      <p class="hint">One entry per line, starting with an ID (STR-, DEC-, MET-, EVD-, GLO-, RSK-). Juno may only state facts found here.</p>
+      <textarea id="ctx"></textarea>
+    </div>
+
+    <div class="pane" id="p-voice" role="tabpanel">
+      <div class="row" style="margin-top:0">
+        <label for="who" style="margin:0">Voice profile</label>
+        <select id="who"><option value="a">PM A · Direct operator</option><option value="b">PM B · Narrative strategist</option><option value="c">Custom</option></select>
+      </div>
+      <p class="hint" style="margin-top:8px">Style only. Juno never takes facts from this profile.</p>
+      <textarea id="voice"></textarea>
+      <details>
+        <summary>Build a profile from my writing samples</summary>
+        <p class="hint">Paste 3 to 10 of your own finished docs. Juno extracts observable traits, each with a quote as evidence.</p>
+        <textarea id="samples" style="min-height:180px" aria-label="Writing samples"></textarea>
+        <div class="row"><button class="btn" id="build">Build profile</button></div>
+      </details>
+    </div>
+
+    <div class="row">
+      <button class="btn go" id="draft">Draft one-pager</button>
+      <button class="btn" id="copy">Copy as markdown</button>
+      <button class="btn" id="reset">Reset examples</button>
+    </div>
+    <p id="status" role="status"></p>
+    <p class="sample">All context, voice notes and profiles shown are synthetic sample data.</p>
+  </section>
+
+  <section aria-label="Draft">
+    <article class="sheet" id="sheet"></article>
+    <div id="peek" hidden></div>
+  </section>
+</main>
+
+<script>
+{
+const DEF = {
+note: `Okay, quick one for Friday's review. I want to pitch an AI "why did this change" panel on our dashboards. Right now, when a score drops, users leave us for Excel to figure out why. The ticket data shows it and the discovery interviews show it too. It's killing our time to insight. The idea: the panel names the drivers behind the change, right on the dashboard, so nobody has to export. I don't want a build commitment yet, I want a two-week spike. I think we can ship it in Q1 since we already agreed on drill-downs. And honestly this should help us hit our Q3 retention target. Oh, and one customer asked for AI summaries, which is basically the same thing, so everyone wants this. The ask: two engineers for two weeks and a design partner, decided at Friday's review.`,
+ctx: `STR-01 Strategy: FY27 reporting priority is reducing time to insight for frontline managers. GenAI and agentic features are the lead investment. (Oct 2026)
+DEC-031 Decision: Driver drill-downs deferred to Q2 FY27 pending data-platform work. Owner: Reporting PM lead. (Oct 2026)
+DEC-034 Decision: New reporting features ship to the Enterprise tier first. (Nov 2026)
+MET-007 Metric: Median time from dashboard open to first exported analysis is 3.4 days. (Q3 2026, product analytics)
+MET-009 Metric: 38% of weekly active reporting users export to Excel at least once a week. (Q3 2026)
+EVD-014 Evidence: 31 of 240 Q3 reporting support tickets cite exporting to Excel to find why a score dropped. (Jul–Sep 2026, support tickets)
+EVD-022 Evidence: 4 of 9 reporting discovery interviews describe the same export workaround. Verbatim: "I have to export everything to Excel just to see why the score dropped." (Aug 2026, research interviews)
+EVD-027 Evidence: 2 CS QBR notes from one retail account request AI-written score summaries. (Oct 2026, CS notes)
+GLO-003 Glossary: "Time to insight" means the time from a score change appearing on a dashboard to a user identifying its driver.
+GLO-005 Glossary: "Driver" means an attribute or theme statistically linked to a score change.
+RSK-002 Risk: Data platform capacity is committed through Q1 FY27. (Nov 2026)`,
+a: `Opening: lead with the ask. Never warm up.
+Sentence shape: short and punchy. Fragments are fine.
+Structure: bullets with bold lead-ins. Few headers beyond the template.
+Hedging: confident. "We will", not "we might".
+Vocabulary (uses): bet, wedge, call, spike.
+Vocabulary (avoids): leverage, synergy, unlock, delighted.
+Evidence style: one killer stat up front, the rest in support.
+Length: 350 words or fewer.
+Signature move: final section starts "What I need from you:".
+
+Excerpts to imitate:
+"The ask: two engineers for two weeks. The bet: if users see the driver in Medallia, they stop leaving for Excel. If we're wrong, we've lost a sprint, not a quarter."
+"One number matters here. 12% of renewals flagged reporting. That's the wedge."`,
+b: `Opening: start with a customer moment, then widen to the pattern.
+Sentence shape: longer, connected reasoning with "because" and "so".
+Structure: short prose paragraphs. Bullets only for the ask.
+Hedging: calibrated. "We believe... because...".
+Vocabulary (uses): hypothesis, signal, trade-off, learn.
+Vocabulary (avoids): bet, crush, no-brainer.
+Evidence style: several data points plus one verbatim quote.
+Length: about 500 words.
+Signature move: ends with an "Open questions" list before the ask.
+
+Excerpts to imitate:
+"Picture a store manager on Monday morning. The score dropped, and the only way to learn why is to export it and spend an afternoon in a spreadsheet. We heard that story often enough that it stopped being an anecdote and became a signal."
+"We believe the trade-off is worth it because the cost of waiting compounds every week users work around us."`
+};
+
+const EX = {"title":"Show the why, not just the drop","layout":"bullets",
+"tldr":[{"lead":"The ask","text":"two engineers for a two-week spike and a design partner, for an AI \"why did this change\" panel.","cites":["PM notes"]},{"lead":"The problem","text":"when a score drops, users leave us for Excel to find out why. 31 of 240 Q3 reporting tickets say so.","cites":["EVD-014"]},{"lead":"The call","text":"timing. Drill-downs are deferred to Q2, not agreed for Q1.","cites":["DEC-031"]}],
+"problem":[{"lead":"Who","text":"weekly active reporting users. 38% export to Excel at least once a week.","cites":["MET-009"]},{"lead":"Cost","text":"median 3.4 days from dashboard open to first exported analysis.","cites":["MET-007"]},{"lead":"Impact","text":"that gap is our time to insight, the top FY27 reporting priority.","cites":["GLO-003","STR-01"]}],
+"evidenceStrength":"Strong","evidence":[{"lead":"Tickets","text":"31 of 240 Q3 reporting tickets cite exporting to Excel to see why a score dropped.","cites":["EVD-014"]},{"lead":"Interviews","text":"4 of 9 discovery interviews describe the same workaround: \"I have to export everything to Excel just to see why the score dropped.\"","cites":["EVD-022"]}],
+"proposal":[{"lead":"The panel","text":"an AI panel on dashboards that names the drivers behind a score change, so nobody has to export.","cites":["PM notes","GLO-005"]},{"lead":"The bet","text":"a two-week spike first. No build commitment yet.","cites":["PM notes"]}],
+"whyNow":[{"lead":"Strategy","text":"GenAI features that cut time to insight are the lead FY27 investment.","cites":["STR-01"]},{"lead":"Audience","text":"new reporting features ship to Enterprise first, so that's who the spike targets.","cites":["DEC-034"]}],
+"risks":[{"lead":"Capacity","text":"the data platform is committed through Q1, and drill-downs are deferred to Q2. A Q1 ship needs a trade.","cites":["RSK-002","DEC-031"]},{"lead":"Open","text":"do users trust an AI explanation of a score change? No evidence either way yet.","cites":[]}],
+"ask":[{"lead":"What I need from you","text":"two engineers for two weeks and one design partner, decided at Friday's review.","cites":["PM notes"]}],
+"factTrace":[{"claim":"31 of 240 Q3 reporting tickets cite exporting to Excel","source":"EVD-014"},{"claim":"4 of 9 interviews describe the workaround, plus verbatim","source":"EVD-022"},{"claim":"38% of weekly active users export weekly","source":"MET-009"},{"claim":"Median 3.4 days to first exported analysis","source":"MET-007"},{"claim":"Definition of time to insight","source":"GLO-003"},{"claim":"Definition of driver","source":"GLO-005"},{"claim":"Time to insight and GenAI are FY27 priorities","source":"STR-01"},{"claim":"Enterprise tier ships first","source":"DEC-034"},{"claim":"Drill-downs deferred to Q2","source":"DEC-031"},{"claim":"Data platform committed through Q1","source":"RSK-002"},{"claim":"Proposal, spike scope and ask","source":"PM notes"}],
+"flags":{"notInContext":[{"claim":"\"this should help us hit our Q3 retention target\"","entryNeeded":"A metric entry with the Q3 retention target's value and owner."}],"conflicts":[{"voiceNote":"\"we can ship it in Q1 since we already agreed on drill-downs\"","contextId":"DEC-031","contextSays":"Driver drill-downs deferred to Q2 FY27 pending data-platform work."}],"weak":[{"claim":"\"one customer asked for AI summaries ... so everyone wants this\"","why":"One retail account in one source type (EVD-027). Left out of the evidence, and it can't support \"everyone wants this\"."}]},
+"voiceChoices":["Led with the ask (profile: opening).","Bullets with bold lead-ins and short sentences (profile: structure).","One stat up front: 31 of 240 tickets (profile: evidence style).","Closed with \"What I need from you\" (signature move).","Kept your phrase \"leave us for Excel\" from your notes."]};
+
+const SECTIONS=[["tldr","TL;DR"],["problem","Problem"],["evidence","Evidence"],["proposal","Proposal"],["whyNow","Why Now / Strategic Fit"],["risks","Risks & Open Questions"],["ask","The Ask"]];
+const EMPTY="Not covered in the voice note or context file.";
+const KEY="juno-proto-v1";
+const LIVE="https://claude.ai/artifact/WhAg27hwVFv9stvhV9CcGq";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const note=$("#note"),ctx=$("#ctx"),voice=$("#voice"),who=$("#who"),status=$("#status"),sheet=$("#sheet"),peek=$("#peek");
+let out=null,isExample=true,profiles={a:DEF.a,b:DEF.b,c:""};
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify({note:note.value,ctx:ctx.value,who:who.value,profiles,out,isExample}))}catch(e){}}
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  note.value=s?.note??DEF.note;ctx.value=s?.ctx??DEF.ctx;
+  if(s?.profiles)profiles=Object.assign(profiles,s.profiles);
+  who.value=s?.who||"a";voice.value=profiles[who.value]||"";
+  out=s?.out||EX;isExample=s?s.isExample!==false:true;}
+
+function ctxMap(){const m={};for(const l of ctx.value.split("\n")){const r=l.trim().match(/^([A-Z]{2,4}-\d+)\b\s*(.*)$/);if(r)m[r[1]]=r[2]}return m}
+
+function chips(cites,m){return (cites||[]).map(c=>{const vn=/^(voice note|pm notes)$/i.test(c);const ok=vn||m[c]!==undefined;
+  return `<button class="cite${vn?" vn":ok?"":" bad"}" data-id="${esc(c)}" title="${ok?"Show source":"Not found in the context file"}">${esc(vn?"PM notes":c)}</button>`}).join("")}
+function seg(s,m){return `${s.lead?`<strong>${esc(s.lead)}:</strong> `:""}${esc(s.text)}${chips(s.cites,m)}`}
+
+function render(){
+  const o=out,m=ctxMap(),bad=new Set();
+  const all=SECTIONS.flatMap(([k])=>o[k]||[]);
+  for(const s of all)for(const c of s.cites||[])if(!/^(voice note|pm notes)$/i.test(c)&&m[c]===undefined)bad.add(c);
+  const body=SECTIONS.map(([k,h])=>{const list=o[k]||[];
+    const inner=!list.length?`<p>${EMPTY}</p>`:o.layout==="prose"&&k!=="ask"?list.map(s=>`<p>${seg(s,m)}</p>`).join(""):`<ul>${list.map(s=>`<li>${seg(s,m)}</li>`).join("")}</ul>`;
+    const str=k==="problem"&&o.evidenceStrength?`<p>Evidence strength: <span class="str">${esc(o.evidenceStrength)}</span></p>`:"";
+    return `<h3>${h}</h3>${inner}${str}`}).join("");
+  const f=o.flags||{};
+  const flags=[...(f.notInContext||[]).map(x=>`<div class="flag"><span class="tag">Not in context</span><br>${esc(x.claim)}<br><strong>Entry needed:</strong> ${esc(x.entryNeeded)}</div>`),
+    ...(f.conflicts||[]).map(x=>`<div class="flag cf"><span class="tag">Conflict · PM to resolve</span><br>Your notes: ${esc(x.voiceNote)}<br>${esc(x.contextId)} says: ${esc(x.contextSays)}</div>`),
+    ...(f.weak||[]).map(x=>`<div class="flag wk"><span class="tag">Weak evidence</span><br>${esc(x.claim)}<br>${esc(x.why)}</div>`),
+    ...[...bad].map(c=>`<div class="flag"><span class="tag">Citation check failed</span><br><span class="badcite">${esc(c)}</span> is cited in the draft but isn't in the context file. Treat that claim as unverified.</div>`)].join("")||"<p>None.</p>";
+  const trace=(o.factTrace||[]).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.claim)}</td><td>${chips([r.source],m)}</td></tr>`).join("");
+  const today=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+  sheet.innerHTML=`<h2>${esc(o.title||"Untitled")}</h2><p class="by">${isExample?"Example draft for the sample inputs · press Draft one-pager for a fresh one":`Draft by Juno · ${esc(today)}`}</p>${body}
+  <div class="notes"><h3>Drafting notes (for the PM only, remove before sending)</h3>
+  <h3>Fact trace</h3><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Claim in draft</th><th>Source</th></tr></thead><tbody>${trace||`<tr><td colspan="3">None.</td></tr>`}</tbody></table></div>
+  <h3>Flags</h3>${flags}
+  <h3>Voice choices</h3><ul>${(o.voiceChoices||[]).map(v=>`<li>${esc(v)}</li>`).join("")||"<li>None.</li>"}</ul></div>`;
+}
+
+sheet.addEventListener("click",e=>{const b=e.target.closest(".cite");if(!b)return;const id=b.dataset.id,m=ctxMap();
+  peek.hidden=false;
+  if(/^(voice note|pm notes)$/i.test(id)){peek.innerHTML=`<b>PM notes</b> · the PM's own intent or opinion, taken from their notes.`}
+  else if(m[id]!==undefined){peek.innerHTML=`<b>${esc(id)}</b> · ${esc(m[id])}`}
+  else{peek.innerHTML=`<b>${esc(id)}</b> · Not found in the context file. This claim is unverified.`}});
+
+function refusal(msg){sheet.innerHTML=`<div class="refuse">${esc(msg)}</div>`;peek.hidden=true}
+
+function prompt(){
+  const prof=voice.value.trim();
+  return `You are Juno, a Principal Product Manager at Medallia, a B2B Customer Experience Management company. You lead initiatives that reduce time to insight for end users of Medallia's reporting product. Audience: PMs, product leadership, Eng, Design, CS, Sales. Operating stance: evidence first. You recommend and humans decide. Never fill gaps with assumptions, speculation, or invented feedback.
+
+TASK: Turn the PM's NOTES into one crisp one-pager draft. The notes may be a voice transcript, typed notes, bullets, a rough draft, uploaded files, or a mix, in any format. Do not expect any particular structure; work out the intent from whatever is given. Ignore transcript artifacts such as timestamps, speaker labels and filler words.
+- Facts (metrics, decisions, dates, segments, evidence, quotes) may come ONLY from the CONTEXT FILE. Cite each with its entry ID.
+- The PM's intent, proposal, opinions and ask come from the NOTES. Cite those as "PM notes". Present opinions as the PM's view, not as fact.
+- The VOICE PROFILE controls style only: tone, sentence shape, vocabulary, hedging, bullets vs prose, length, signature moves. Never take facts from it. ${prof?"":"No voice profile was given: write in a plain, neutral PM voice and say so as the first voiceChoices item."}
+- Keep the PM's own crisp phrases from the notes where possible. Use signature moves where they fit, not everywhere (no caricature).
+
+RULES:
+- Every factual claim carries a citation. Quote verbatims exactly. Report counts only when the context supports them, with denominators.
+- A claim in the notes that the context file does not support: leave it OUT of the draft and list it in flags.notInContext with the entry that would ground it.
+- A claim in the notes that contradicts a context entry: write the draft using the context version, and list it in flags.conflicts. Do not pick a side.
+- Evidence strength for the problem: Strong = 2+ independent source types across multiple customers; Moderate = one source type across multiple customers, or 2+ types from one customer; Weak = single mention, single customer, or ambiguous. Never base a recommendation on Weak evidence; list it in flags.weak.
+- No assumptions, no invented customers, quotes, metrics, dates or sources. No generalizing beyond the sample. Do not add solutions or scope the PM did not say. No unnecessary PII.
+- Use PM language (problem, impact, segment, frequency, severity, priority, time to insight). Write tightly. One page: about 400-500 words unless the profile sets another length.
+
+OUTPUT: Return ONLY a JSON object, no prose, with this shape:
+{"title": string (in the PM's style),
+ "layout": "bullets" | "prose" (per the voice profile),
+ "tldr": [Seg] (2-3 items: problem, proposal, ask),
+ "problem": [Seg], "evidenceStrength": "Strong"|"Moderate"|"Weak",
+ "evidence": [Seg], "proposal": [Seg], "whyNow": [Seg], "risks": [Seg], "ask": [Seg],
+ "factTrace": [{"claim": string, "source": string (entry ID or "PM notes")}],
+ "flags": {"notInContext": [{"claim": string, "entryNeeded": string}], "conflicts": [{"voiceNote": string (what the notes say), "contextId": string, "contextSays": string}], "weak": [{"claim": string, "why": string}]},
+ "voiceChoices": [string] (3-5 items naming profile traits you applied)}
+Seg = {"lead": optional short bold lead-in (only if the profile uses lead-ins), "text": string, "cites": [entry IDs and/or "PM notes"]}.
+Use an empty array for a section with no supported content.
+
+NOTES:
+"""${note.value.trim()}"""
+
+CONTEXT FILE:
+"""${ctx.value.trim()}"""
+
+VOICE PROFILE:
+"""${prof}"""`;
+}
+
+function parseJSON(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("No JSON in answer");return JSON.parse(t.slice(a,b+1))}
+
+let sampleP=null;
+function getSample(){if(!sampleP)sampleP=window.claude?.use?window.claude.use("sample").catch(()=>null):Promise.resolve(null);return sampleP}
+
+async function draft(){
+  if(!note.value.trim())return refusal("No notes were provided. Share a voice note transcript or written notes saying what this one-pager should say.");
+  if(!Object.keys(ctxMap()).length)return refusal("No context file was provided. Juno drafts only from the team's shared context, so share it to continue.");
+  const btn=$("#draft");btn.disabled=true;const t0=Date.now();
+  const tick=setInterval(()=>status.textContent=`Drafting… ${Math.round((Date.now()-t0)/1000)}s`,1000);
+  status.textContent="Drafting…";
+  try{
+    const s=await getSample();
+    if(!s){status.textContent="This view can't reach Claude, so it shows the example draft. Open the page on claude.ai to draft.";return}
+    let o;
+    try{o=await s.json(prompt())}catch(e){if(e&&e.code)throw e;const r=await s(prompt());o=parseJSON(r.text)}
+    if(typeof o==="string")o=parseJSON(o);
+    if(!o||typeof o!=="object")throw new Error("Empty answer");
+    out=o;isExample=false;render();save();peek.hidden=true;
+    status.textContent=`Drafted in ${Math.round((Date.now()-t0)/1000)}s. Check the flags before sending.`;
+  }catch(e){
+    status.textContent=e?.code==="not_granted"?"Drafting needs permission to ask Claude. Press Draft again to allow it.":e?.code==="rate_limited"?"Too many requests. Wait a minute and try again.":"Drafting failed: "+(e?.message||"unknown error")+". Try again.";
+  }finally{clearInterval(tick);btn.disabled=false}
+}
+
+async function build(){
+  const txt=$("#samples").value.trim();if(!txt){status.textContent="Paste at least one of your own docs first.";return}
+  const b=$("#build");b.disabled=true;status.textContent="Building your voice profile…";
+  try{const s=await getSample();if(!s){status.textContent="This view can't reach Claude. Open the page on claude.ai to build a profile.";return}
+    const r=await s(`From the writing samples below, build a voice profile of how this PM writes. Style only, never facts. Base every trait on something observable and include a short exact quote as evidence. Return plain text in exactly this form, one line each:
+Opening: ...
+Sentence shape: ...
+Structure: ...
+Hedging: ...
+Vocabulary (uses): ...
+Vocabulary (avoids): ...
+Evidence style: ...
+Length: ...
+Signature move: ...
+
+Excerpts to imitate:
+2-3 short exact passages (80 words or fewer each) in quotes.
+
+WRITING SAMPLES:
+"""${txt}"""`);
+    profiles.c=r.text.trim();who.value="c";voice.value=profiles.c;save();status.textContent="Profile built. Review and correct it, then draft.";
+  }catch(e){status.textContent=e?.code==="not_granted"?"Building a profile needs permission to ask Claude. Press Build profile again to allow it.":"Couldn't build the profile: "+(e?.message||"unknown error")}
+  finally{b.disabled=false}
+}
+
+function md(){const o=out,lines=[`# ${o.title||"Untitled"}`,`_Draft by Juno · ${new Date().toLocaleDateString()}_`,""];
+  const c=s=>(s.cites||[]).length?` [${s.cites.join(", ")}]`:"";
+  for(const [k,h] of SECTIONS){lines.push(`## ${h}`);const l=o[k]||[];if(!l.length)lines.push(EMPTY);for(const s of l)lines.push(`- ${s.lead?`**${s.lead}:** `:""}${s.text}${c(s)}`);
+    if(k==="problem"&&o.evidenceStrength)lines.push(`- Evidence strength: ${o.evidenceStrength}`);lines.push("")}
+  lines.push("---","","# Drafting Notes (for the PM only, remove before sending)","","## Fact Trace","| # | Claim in draft | Source |","|---|---|---|",...(o.factTrace||[]).map((r,i)=>`| ${i+1} | ${r.claim} | ${r.source} |`),"","## Flags");
+  const f=o.flags||{};for(const x of f.notInContext||[])lines.push(`- **Not in context:** ${x.claim} · **Entry needed:** ${x.entryNeeded}`);
+  for(const x of f.conflicts||[])lines.push(`- **Conflicts:** PM notes say ${x.voiceNote} vs. [${x.contextId}] says ${x.contextSays} · **PM to resolve**`);
+  for(const x of f.weak||[])lines.push(`- **Weak evidence:** ${x.claim} · ${x.why}`);
+  lines.push("","## Voice Choices",...(o.voiceChoices||[]).map(v=>`- ${v}`));return lines.join("\n")}
+
+for(const t of document.querySelectorAll('[role=tab]'))t.addEventListener("click",()=>{for(const u of document.querySelectorAll('[role=tab]')){u.setAttribute("aria-selected",u===t);$("#"+u.dataset.p).classList.toggle("on",u===t)}});
+who.addEventListener("change",()=>{voice.value=profiles[who.value]||"";save()});
+voice.addEventListener("input",()=>{profiles[who.value]=voice.value;save()});
+note.addEventListener("input",save);ctx.addEventListener("input",()=>{save();render()});
+$("#draft").addEventListener("click",draft);
+$("#build").addEventListener("click",build);
+$("#copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(md());status.textContent="Copied the one-pager and drafting notes as markdown."}catch(e){status.textContent="Copy was blocked by the browser."}});
+$("#reset").addEventListener("click",()=>{note.value=DEF.note;ctx.value=DEF.ctx;profiles={a:DEF.a,b:DEF.b,c:profiles.c};who.value="a";voice.value=DEF.a;out=EX;isExample=true;peek.hidden=true;render();save();status.textContent="Sample inputs and example draft restored."});
+
+const MAXB=500000;
+async function addFiles(list){const files=[...list||[]];if(!files.length)return;let added=0,skipped=[];
+  for(const f of files){if(f.size>MAXB){skipped.push(f.name+" (over 500 KB)");continue}
+    let t="";try{t=await f.text()}catch(e){skipped.push(f.name);continue}
+    if(/\u0000/.test(t.slice(0,2000))){skipped.push(f.name+" (not a text file)");continue}
+    note.value=(note.value.trim()?note.value.trimEnd()+"\n\n":"")+`--- ${f.name} ---\n`+t.trim();added++}
+  save();status.textContent=(added?`Added ${added} file${added>1?"s":""} to your notes.`:"")+(skipped.length?` Skipped: ${skipped.join(", ")}. Save Word or PDF files as plain text first.`:"")}
+$("#file").addEventListener("change",e=>{addFiles(e.target.files);e.target.value=""});
+note.addEventListener("dragover",e=>{e.preventDefault();note.classList.add("drop")});
+note.addEventListener("dragleave",()=>note.classList.remove("drop"));
+note.addEventListener("drop",e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();note.classList.remove("drop");addFiles(e.dataTransfer.files)});
+$("#clear").addEventListener("click",()=>{note.value="";save();note.focus();status.textContent="Notes cleared. Reset examples brings the sample back."});
+
+let dict=null;
+const mic=$("#mic");
+mic.addEventListener("click",()=>{if(!dict)return;
+  if(mic.classList.contains("live")){dict.stop().catch(()=>{});return}
+  dict.start().catch(e=>{status.textContent=e?.code==="not_granted"?"Microphone not allowed. You can still paste a transcript.":"Dictation didn't start. Try again or paste a transcript."})});
+if(window.claude?.use)window.claude.use("dictation").then(d=>{if(!d)return;dict=d;mic.hidden=false;
+  d.onFinal(({text})=>{note.value=(note.value.trim()?note.value.trimEnd()+" ":"")+text;save()});
+  d.onPartial(({text})=>{status.textContent="Hearing: "+text});
+  d.onState(({state})=>{const on=state==="listening";mic.classList.toggle("live",on);mic.textContent=on?"Stop dictating":"Dictate";if(!on&&status.textContent.startsWith("Hearing"))status.textContent=""})}).catch(()=>{});
+
+load();render();
+if(!window.claude?.use){const d=$("#draft");d.disabled=true;d.title="Live drafting works in the claude.ai version";
+  status.textContent="View-only demo: explore the example draft, citations and flags. For live drafting, open the ";
+  const l=document.createElement("a");l.href=LIVE;l.textContent="claude.ai version";l.style.color="var(--rose)";status.append(l,".")}
+}
+</script>
+</body>
+</html>
