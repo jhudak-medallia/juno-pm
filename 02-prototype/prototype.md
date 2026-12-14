@@ -16,9 +16,11 @@ _Built with Claude Code. All inputs on the page are synthetic sample data._
 
 ## What it demonstrates
 
+**Personalized Document Generator:** Juno turns a PM's voice note or written notes from any meeting or ceremony into a document in that PM's voice, using facts only from the team context file. This prototype starts with one-pagers.
+
 > "When a PM records a 3-minute voice note about a new initiative, Juno drafts a one-pager using only facts from the team context file, written so that a teammate can't tell it from one that PM wrote."
 
-- **User:** a PM who has an idea and needs a one-pager for Friday's product review.
+- **User:** a PM coming out of a meeting or team ceremony (a roadmap sync, planning, a customer call) who needs to write it up as a document. This prototype starts with one-pagers.
 - **Screen:** the PM's notes in any format (dictated, pasted, or uploaded as text files), the team context file, and the PM's voice profile on the left. The one-pager draft is on the right, and every fact links to its context-file entry.
 - **Testable assumption:**
   - Shown two of the PM's real one-pagers and one Juno draft, teammates pick the Juno draft no better than chance (about 1 in 3).
@@ -32,7 +34,7 @@ _Built with Claude Code. All inputs on the page are synthetic sample data._
    - **Trap fact:** a "Q3 retention target" that isn't in the context file. It is left out of the draft and flagged.
    - **Conflict:** "ship in Q1" contradicts `DEC-031`. It is flagged for the PM to resolve, and Juno doesn't pick a side.
    - **Weak evidence:** "one customer asked, so everyone wants this" is flagged and left out of the evidence.
-4. Switch **My voice** from PM A to PM B and press **Draft one-pager**. The facts stay the same and the voice changes (the voice swap test).
+4. Switch **My voice** from PM A to PM B and press **Draft document**. The facts stay the same and the voice changes (the voice swap test).
 
 ## Build prompt (Role · Task · Constraints · Format)
 
@@ -44,7 +46,7 @@ _Built with Claude Code. All inputs on the page are synthetic sample data._
   1. The PM's notes: dictated, pasted, or uploaded as one or more text files (.txt, .md, .vtt, .srt and similar), or a mix. No format is required.
   2. The team context file, with one ID'd entry per line (STR-, DEC-, MET-, EVD-, GLO-, RSK-).
   3. A voice profile. PM A and PM B are presets. A custom profile can be built from the PM's writing samples.
-- **Draft one-pager:** sends the three inputs to Claude with the rules from `01-prompting/skill-file.md`, then renders the result.
+- **Draft document:** sends the three inputs to Claude with the rules from `01-prompting/skill-file.md`, then renders the result.
 - **First load:** the page opens with an example draft, so a stranger sees the value without typing anything.
 
 **Constraints:**

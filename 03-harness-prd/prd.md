@@ -6,7 +6,7 @@
 
 _The user problem and who has it._
 
-**User:** a PM at Medallia who has an idea and needs a one-pager for Friday's product review.
+**User:** a PM at Medallia coming out of a meeting or team ceremony who needs to turn their thinking into a document (a one-pager first, then PRDs and strategy docs).
 
 **Problem:** turning rough thinking into a crisp, well-grounded doc takes hours. Drafts drift from the team's recorded decisions and metrics, and AI drafting tools flatten every PM into the same generic voice.
 
