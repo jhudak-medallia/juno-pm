@@ -6,70 +6,71 @@
 <title>Personalized Document Generator</title>
 <meta name="claude:search" content="A prototype tool that turns a product manager's voice note or written notes from any meeting into a document written in their own voice, starting with one-pagers. You dictate, paste or upload notes in any format, supply a team context file and a writing-style profile, and it drafts a one-pager where every fact links to a context entry, followed by drafting notes that flag gaps and conflicts. Dark desk with a white paper sheet, like a document editor with citations.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5f6fa,#0b0f2a);--ink:light-dark(#10153a,#eef0fb);--mute:light-dark(#545a7a,#a9aed0);--navy:#10153a;--violet:light-dark(#5b2fd6,#9d82ff);--vfill:#5b2fd6;--teal:light-dark(#00857c,#3fd3c4);--line:light-dark(#d9dbe8,#2a2f5a);--panel:light-dark(#fff,#141a40);--field:light-dark(#fff,#0f1436);--paper:#fff;--pink:#10153a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#a8a8b3;--lime:#d4ff00;--purple:#5b4ee8;--lilac:#a99cff;--line:#2e2e33;--field:#111113;--paper:#fff;--pink:#0d0d10}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
-.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding-block:14px}
-.brand{font:700 22px/1 "DM Sans",sans-serif;letter-spacing:-.01em}
-.brand i{font-style:normal;color:#b9a6ff}
-.top .prod{border-left:1px solid #ffffff40;padding-left:14px;color:#d6d9ef;font-weight:500}
-header.hero{background:var(--navy);color:#fff;padding-top:8px;padding-bottom:clamp(28px,4vw,48px);border-top:1px solid #ffffff1a}
-h1{font:700 clamp(32px,4.4vw,52px)/1.05 "DM Sans",sans-serif;margin:0;letter-spacing:-.02em}
-header.hero p{margin:10px 0 0;color:#c9cdea;max-width:66ch;font-size:17px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
+.top{background:#141416;display:flex;align-items:center;gap:14px;padding-block:16px}
+.brand{font:700 24px/1 Inter,sans-serif;letter-spacing:-.03em}
+.top .prod{border-left:1px solid #ffffff33;padding-left:14px;color:var(--mute);font-weight:500}
+header.hero{padding-bottom:8px}
+header.hero>div{background:linear-gradient(100deg,var(--card) 55%,#2a2470 80%,var(--purple));border-radius:24px;padding:clamp(24px,4vw,56px)}
+h1{font:600 clamp(34px,5vw,60px)/1.02 Inter,sans-serif;margin:0;letter-spacing:-.035em}
+header.hero p{margin:14px 0 0;color:#d4d4dc;max-width:62ch;font-size:18px}
 .work{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);max-width:1400px}
 @media(min-width:960px){.work{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 15px "DM Sans",sans-serif;padding:10px 12px;min-height:44px;cursor:pointer}
-.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--violet)}
-.pane{display:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 15px Inter,sans-serif;padding:10px 12px;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--lime)}
+.pane{display:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
 .pane.on{display:block}
 .pane label{display:block;font-weight:600;margin-bottom:6px}
 .hint{color:var(--mute);font-size:14px;margin:0 0 10px}
-textarea{width:100%;min-height:340px;resize:vertical;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px;font:16px/1.5 "DM Sans",sans-serif}
-textarea:focus,button:focus-visible,select:focus{outline:2px solid var(--violet);outline-offset:2px}
+textarea{width:100%;min-height:340px;resize:vertical;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:16px/1.5 Inter,sans-serif}
+textarea:focus,button:focus-visible,select:focus{outline:2px solid var(--lime);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
-button.btn,select{min-height:44px;border-radius:999px;font:600 15px "DM Sans",sans-serif;padding:0 18px;cursor:pointer}
-button.btn{background:transparent;color:var(--ink);border:1.5px solid var(--violet)}
-button.go{background:var(--vfill);color:#fff;border-color:var(--vfill);font-size:16px;padding:0 24px}
-button.btn:disabled{opacity:.5;cursor:not-allowed}
-select{background:var(--field);color:var(--ink);border:1px solid var(--line);font-size:16px;border-radius:8px}
+button.btn,select{min-height:44px;border-radius:999px;font:600 15px Inter,sans-serif;padding:0 18px;cursor:pointer}
+button.btn{background:transparent;color:var(--ink);border:1.5px solid #ffffff55}
+button.btn:hover{border-color:var(--ink)}
+button.go{background:var(--lime);color:#000;border-color:var(--lime);font-size:16px;padding:0 26px}
+button.go:hover{border-color:var(--lime);filter:brightness(1.05)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+select{background:var(--field);color:var(--ink);border:1px solid var(--line);font-size:16px;border-radius:12px}
 #mic[hidden]{display:none}
 #file{position:absolute;width:1px;height:1px;opacity:0}
-label.btn.up{display:inline-flex;align-items:center;margin:0;border:1.5px solid var(--violet);border-radius:999px;padding:0 18px;min-height:44px;font:600 15px "DM Sans",sans-serif;cursor:pointer}
-#file:focus-visible+label{outline:2px solid var(--violet);outline-offset:2px}
-textarea.drop{border-color:var(--violet);background:light-dark(#f1ecff,#1d1f55)}
-#mic.live{background:var(--teal);border-color:var(--teal);color:#fff}
+label.btn.up{display:inline-flex;align-items:center;margin:0;border:1.5px solid #ffffff55;border-radius:999px;padding:0 18px;min-height:44px;font:600 15px Inter,sans-serif;cursor:pointer}
+#file:focus-visible+label{outline:2px solid var(--lime);outline-offset:2px}
+textarea.drop{border-color:var(--lime);background:#16160c}
+#mic.live{background:var(--purple);border-color:var(--purple);color:#fff}
 #status{color:var(--mute);font-size:14px;min-height:22px;margin:10px 0 0}
-#status a{color:var(--violet)!important}
+#status a{color:var(--lime)}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--mute);min-height:32px}
-.sheet{background:var(--paper);color:var(--pink);border-radius:12px;padding:clamp(20px,4vw,48px);border:1px solid var(--line);box-shadow:0 12px 40px #10153a1f;border-top:6px solid var(--vfill)}
-.sheet h2{font:700 clamp(26px,3vw,36px)/1.1 "DM Sans",sans-serif;margin:0 0 4px;letter-spacing:-.01em}
-.sheet .by{color:#545a7a;font-size:14px;margin:0 0 18px}
-.sheet h3{font:700 17px/1.3 "DM Sans",sans-serif;margin:22px 0 6px;color:#3b1fa3}
+.sheet{background:var(--paper);color:var(--pink);border-radius:24px;padding:clamp(20px,4vw,48px);border-top:8px solid var(--purple)}
+.sheet h2{font:700 clamp(26px,3vw,38px)/1.08 Inter,sans-serif;margin:0 0 4px;letter-spacing:-.03em}
+.sheet .by{color:#5a5a66;font-size:14px;margin:0 0 18px}
+.sheet h3{font:700 17px/1.3 Inter,sans-serif;margin:22px 0 6px;color:#3d31c9}
 .sheet ul{margin:0;padding-left:20px}
 .sheet li,.sheet p{margin:0 0 6px}
-.cite{display:inline-block;margin-left:4px;font:600 12px/1 "DM Sans",sans-serif;padding:4px 7px;border-radius:999px;border:0;background:#ece6ff;color:#3b1fa3;cursor:pointer;vertical-align:1px;min-height:22px}
-.cite.vn{background:#e0f4f2;color:#00635c}
+.cite{display:inline-block;margin-left:4px;font:600 12px/1 Inter,sans-serif;padding:4px 8px;border-radius:999px;border:0;background:#ebe8ff;color:#3d31c9;cursor:pointer;vertical-align:1px;min-height:22px}
+.cite.vn{background:#efffb3;color:#3a4500}
 .cite.bad{background:#ffe0e0;color:#a40000;text-decoration:line-through}
-.str{display:inline-block;font:600 13px "DM Sans",sans-serif;padding:3px 10px;border-radius:99px;background:#10153a;color:#fff}
-.notes{margin-top:28px;border-top:2px dashed #d9dbe8;padding-top:18px}
+.str{display:inline-block;font:600 13px Inter,sans-serif;padding:3px 10px;border-radius:99px;background:#000;color:var(--lime)}
+.notes{margin-top:28px;border-top:2px dashed #dcdce4;padding-top:18px}
 .notes h3:first-child{margin-top:0}
-.notes .tag{font-size:13px;color:#3b1fa3;font-weight:700}
+.notes .tag{font-size:13px;color:#3d31c9;font-weight:700}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;border-bottom:1px solid #e6e8f2;padding:6px 8px 6px 0;vertical-align:top}
+th,td{text-align:left;border-bottom:1px solid #e8e8ee;padding:6px 8px 6px 0;vertical-align:top}
 .scroll{overflow-x:auto}
-.flag{border-left:3px solid #c4183c;padding:6px 10px;margin:0 0 8px;background:#fdf0f3;border-radius:0 6px 6px 0}
+.flag{border-left:3px solid #c4183c;padding:6px 10px;margin:0 0 8px;background:#fdf0f3;border-radius:0 8px 8px 0}
 .flag.cf{border-color:#d97706;background:#fff6e8}
-.flag.wk{border-color:#5b2fd6;background:#f3effe}
-#peek{position:sticky;bottom:12px;margin-top:14px;background:var(--navy);color:#fff;border-radius:10px;padding:12px 14px;font-size:15px;box-shadow:0 8px 24px #10153a40}
+.flag.wk{border-color:var(--purple);background:#f1efff}
+#peek{position:sticky;bottom:12px;margin-top:14px;background:#141416;color:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;box-shadow:0 8px 24px #0008}
 #peek[hidden]{display:none}
-#peek b{color:#b9a6ff}
+#peek b{color:var(--lime)}
 .refuse{background:#fdf0f3;border-left:3px solid #c4183c;padding:14px}
 .sample{color:var(--mute);font-size:13px;margin:8px 0 0}
 .badcite{color:#a40000;font-weight:600}
@@ -80,7 +81,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="band top"><span class="brand">Medallia</span><span class="prod">Juno · prototype</span></div>
+<div class="band top"><span class="brand">Juno</span><span class="prod">Prototype</span></div>
 <header class="band hero">
   <div>
     <h1>Personalized Document Generator</h1>
@@ -144,7 +145,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
     <div id="peek" hidden></div>
   </section>
 </main>
-<footer class="band">Juno is a class prototype for Product School, not a Medallia product. All data shown is synthetic.</footer>
+<footer class="band">Juno is a class prototype for Product School. All data shown is synthetic.</footer>
 
 <script>
 {
@@ -172,7 +173,7 @@ Length: 350 words or fewer.
 Signature move: final section starts "What I need from you:".
 
 Excerpts to imitate:
-"The ask: two engineers for two weeks. The bet: if users see the driver in Medallia, they stop leaving for Excel. If we're wrong, we've lost a sprint, not a quarter."
+"The ask: two engineers for two weeks. The bet: if users see the driver in the product, they stop leaving for Excel. If we're wrong, we've lost a sprint, not a quarter."
 "One number matters here. 12% of renewals flagged reporting. That's the wedge."`,
 b: `Opening: start with a customer moment, then widen to the pattern.
 Sentence shape: longer, connected reasoning with "because" and "so".
@@ -255,7 +256,7 @@ function refusal(msg){sheet.innerHTML=`<div class="refuse">${esc(msg)}</div>`;pe
 
 function prompt(){
   const prof=voice.value.trim();
-  return `You are Juno, a Principal Product Manager at Medallia, a B2B Customer Experience Management company. You lead initiatives that reduce time to insight for end users of Medallia's reporting product. Audience: PMs, product leadership, Eng, Design, CS, Sales. Operating stance: evidence first. You recommend and humans decide. Never fill gaps with assumptions, speculation, or invented feedback.
+  return `You are Juno, a Principal Product Manager at a B2B customer experience software company. You lead initiatives that reduce time to insight for end users of the company's reporting product. Audience: PMs, product leadership, Eng, Design, CS, Sales. Operating stance: evidence first. You recommend and humans decide. Never fill gaps with assumptions, speculation, or invented feedback.
 
 TASK: Turn the PM's NOTES into one crisp one-pager draft. The notes may be a voice transcript, typed notes, bullets, a rough draft, uploaded files, or a mix, in any format. Do not expect any particular structure; work out the intent from whatever is given. Ignore transcript artifacts such as timestamps, speaker labels and filler words.
 - Facts (metrics, decisions, dates, segments, evidence, quotes) may come ONLY from the CONTEXT FILE. Cite each with its entry ID.
