@@ -3,80 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Juno one-pager drafter</title>
-<meta name="claude:search" content="A prototype tool that turns a product manager's voice note or written notes into a one-page brief. You dictate, paste or upload notes in any format, supply a team context file and a writing-style profile, and it drafts a one-pager where every fact links to a context entry, followed by drafting notes that flag gaps and conflicts. Dark desk with a white paper sheet, like a document editor with citations.">
+<title>Personalized Document Generator</title>
+<meta name="claude:search" content="A prototype tool that turns a product manager's voice note or written notes from any meeting into a document written in their own voice, starting with one-pagers. You dictate, paste or upload notes in any format, supply a team context file and a writing-style profile, and it drafts a one-pager where every fact links to a context entry, followed by drafting notes that flag gaps and conflicts. Dark desk with a white paper sheet, like a document editor with citations.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--mute:#c9bcd6;--dusk:#8f7aa8;--rose:#ff8fa3;--line:#3a2a42;--panel:#24172b;--paper:#fff;--pink:#14161a}
+:root{color-scheme:light dark;--bg:light-dark(#f5f6fa,#0b0f2a);--ink:light-dark(#10153a,#eef0fb);--mute:light-dark(#545a7a,#a9aed0);--navy:#10153a;--violet:light-dark(#5b2fd6,#9d82ff);--vfill:#5b2fd6;--teal:light-dark(#00857c,#3fd3c4);--line:light-dark(#d9dbe8,#2a2f5a);--panel:light-dark(#fff,#141a40);--field:light-dark(#fff,#0f1436);--paper:#fff;--pink:#10153a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
-header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;padding-bottom:0}
-h1{font:300 clamp(32px,4.4vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0}
-header p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding-block:14px}
+.brand{font:700 22px/1 "DM Sans",sans-serif;letter-spacing:-.01em}
+.brand i{font-style:normal;color:#b9a6ff}
+.top .prod{border-left:1px solid #ffffff40;padding-left:14px;color:#d6d9ef;font-weight:500}
+header.hero{background:var(--navy);color:#fff;padding-top:8px;padding-bottom:clamp(28px,4vw,48px);border-top:1px solid #ffffff1a}
+h1{font:700 clamp(32px,4.4vw,52px)/1.05 "DM Sans",sans-serif;margin:0;letter-spacing:-.02em}
+header.hero p{margin:10px 0 0;color:#c9cdea;max-width:66ch;font-size:17px}
 .work{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);max-width:1400px}
 @media(min-width:960px){.work{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font:600 15px Inter,sans-serif;padding:10px 12px;min-height:44px;cursor:pointer}
-.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--rose)}
-.pane{display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 15px "DM Sans",sans-serif;padding:10px 12px;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--violet)}
+.pane{display:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .pane.on{display:block}
 .pane label{display:block;font-weight:600;margin-bottom:6px}
 .hint{color:var(--mute);font-size:14px;margin:0 0 10px}
-textarea{width:100%;min-height:340px;resize:vertical;background:#140b18;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px;font:16px/1.5 Inter,sans-serif}
-textarea:focus,button:focus-visible,select:focus{outline:2px solid var(--rose);outline-offset:2px}
+textarea{width:100%;min-height:340px;resize:vertical;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px;font:16px/1.5 "DM Sans",sans-serif}
+textarea:focus,button:focus-visible,select:focus{outline:2px solid var(--violet);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
-button.btn,select{min-height:44px;border-radius:8px;font:600 15px Inter,sans-serif;padding:0 16px;cursor:pointer}
-button.btn{background:transparent;color:var(--ink);border:1px solid var(--dusk)}
-button.go{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-size:16px;padding:0 22px}
+button.btn,select{min-height:44px;border-radius:999px;font:600 15px "DM Sans",sans-serif;padding:0 18px;cursor:pointer}
+button.btn{background:transparent;color:var(--ink);border:1.5px solid var(--violet)}
+button.go{background:var(--vfill);color:#fff;border-color:var(--vfill);font-size:16px;padding:0 24px}
 button.btn:disabled{opacity:.5;cursor:not-allowed}
-select{background:#140b18;color:var(--ink);border:1px solid var(--line);font-size:16px}
+select{background:var(--field);color:var(--ink);border:1px solid var(--line);font-size:16px;border-radius:8px}
 #mic[hidden]{display:none}
 #file{position:absolute;width:1px;height:1px;opacity:0}
-label.btn.up{display:inline-flex;align-items:center;margin:0;border:1px solid var(--dusk);border-radius:8px;padding:0 16px;min-height:44px;font:600 15px Inter,sans-serif;cursor:pointer}
-#file:focus-visible+label{outline:2px solid var(--rose);outline-offset:2px}
-textarea.drop{border-color:var(--rose);background:#2d1d35}
-#mic.live{background:var(--rose);color:#1a0f1f}
+label.btn.up{display:inline-flex;align-items:center;margin:0;border:1.5px solid var(--violet);border-radius:999px;padding:0 18px;min-height:44px;font:600 15px "DM Sans",sans-serif;cursor:pointer}
+#file:focus-visible+label{outline:2px solid var(--violet);outline-offset:2px}
+textarea.drop{border-color:var(--violet);background:light-dark(#f1ecff,#1d1f55)}
+#mic.live{background:var(--teal);border-color:var(--teal);color:#fff}
 #status{color:var(--mute);font-size:14px;min-height:22px;margin:10px 0 0}
+#status a{color:var(--violet)!important}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--mute);min-height:32px}
-.sheet{background:var(--paper);color:var(--pink);border-radius:6px;padding:clamp(20px,4vw,48px);box-shadow:0 20px 60px #0008}
-.sheet h2{font:600 clamp(26px,3vw,36px)/1.1 "Inter Tight",Inter,sans-serif;margin:0 0 4px}
-.sheet .by{color:#5b5560;font-size:14px;margin:0 0 18px}
-.sheet h3{font:600 17px/1.3 "Inter Tight",Inter,sans-serif;margin:22px 0 6px;color:#3b2145}
+.sheet{background:var(--paper);color:var(--pink);border-radius:12px;padding:clamp(20px,4vw,48px);border:1px solid var(--line);box-shadow:0 12px 40px #10153a1f;border-top:6px solid var(--vfill)}
+.sheet h2{font:700 clamp(26px,3vw,36px)/1.1 "DM Sans",sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+.sheet .by{color:#545a7a;font-size:14px;margin:0 0 18px}
+.sheet h3{font:700 17px/1.3 "DM Sans",sans-serif;margin:22px 0 6px;color:#3b1fa3}
 .sheet ul{margin:0;padding-left:20px}
 .sheet li,.sheet p{margin:0 0 6px}
-.cite{display:inline-block;margin-left:4px;font:600 12px/1 Inter,sans-serif;padding:4px 6px;border-radius:4px;border:0;background:#f6e3ef;color:#7a1f47;cursor:pointer;vertical-align:1px;min-height:22px}
-.cite.vn{background:#ece8f2;color:#4a3d5c}
-.cite.bad{background:#ffd9d9;color:#9b0000;text-decoration:line-through}
-.str{display:inline-block;font:600 13px Inter,sans-serif;padding:3px 8px;border-radius:99px;background:#3b2145;color:#fff}
-.notes{margin-top:28px;border-top:2px dashed #d6ccdc;padding-top:18px}
+.cite{display:inline-block;margin-left:4px;font:600 12px/1 "DM Sans",sans-serif;padding:4px 7px;border-radius:999px;border:0;background:#ece6ff;color:#3b1fa3;cursor:pointer;vertical-align:1px;min-height:22px}
+.cite.vn{background:#e0f4f2;color:#00635c}
+.cite.bad{background:#ffe0e0;color:#a40000;text-decoration:line-through}
+.str{display:inline-block;font:600 13px "DM Sans",sans-serif;padding:3px 10px;border-radius:99px;background:#10153a;color:#fff}
+.notes{margin-top:28px;border-top:2px dashed #d9dbe8;padding-top:18px}
 .notes h3:first-child{margin-top:0}
-.notes .tag{font-size:13px;color:#7a1f47;font-weight:600}
+.notes .tag{font-size:13px;color:#3b1fa3;font-weight:700}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;border-bottom:1px solid #e6dfea;padding:6px 8px 6px 0;vertical-align:top}
+th,td{text-align:left;border-bottom:1px solid #e6e8f2;padding:6px 8px 6px 0;vertical-align:top}
 .scroll{overflow-x:auto}
-.flag{border-left:3px solid #c2185b;padding:6px 10px;margin:0 0 8px;background:#fbf0f5}
-.flag.cf{border-color:#e07a00;background:#fff5e8}
-.flag.wk{border-color:#8f7aa8;background:#f4f0f8}
-#peek{position:sticky;bottom:12px;margin-top:14px;background:#2d1d35;color:#fff;border:1px solid var(--dusk);border-radius:8px;padding:12px 14px;font-size:15px}
+.flag{border-left:3px solid #c4183c;padding:6px 10px;margin:0 0 8px;background:#fdf0f3;border-radius:0 6px 6px 0}
+.flag.cf{border-color:#d97706;background:#fff6e8}
+.flag.wk{border-color:#5b2fd6;background:#f3effe}
+#peek{position:sticky;bottom:12px;margin-top:14px;background:var(--navy);color:#fff;border-radius:10px;padding:12px 14px;font-size:15px;box-shadow:0 8px 24px #10153a40}
 #peek[hidden]{display:none}
-#peek b{color:var(--rose)}
-.refuse{background:#fbf0f5;border-left:3px solid #c2185b;padding:14px}
+#peek b{color:#b9a6ff}
+.refuse{background:#fdf0f3;border-left:3px solid #c4183c;padding:14px}
 .sample{color:var(--mute);font-size:13px;margin:8px 0 0}
-.badcite{color:#9b0000;font-weight:600}
+.badcite{color:#a40000;font-weight:600}
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-block:16px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band">
+<div class="band top"><span class="brand">Medallia</span><span class="prod">Juno · prototype</span></div>
+<header class="band hero">
   <div>
-    <h1>Notes to one-pager</h1>
-    <p>Juno drafts your one-pager for Friday's product review from your voice note or written notes: facts only from the team context file, written in your voice. Every fact links to its source.</p>
+    <h1>Personalized Document Generator</h1>
+    <p>Juno turns your voice note or written notes from any meeting or ceremony into a document in your voice, using facts only from the team context file. Every fact links to its source. This prototype starts with one-pagers.</p>
   </div>
 </header>
 
@@ -123,7 +131,7 @@ th,td{text-align:left;border-bottom:1px solid #e6dfea;padding:6px 8px 6px 0;vert
     </div>
 
     <div class="row">
-      <button class="btn go" id="draft">Draft one-pager</button>
+      <button class="btn go" id="draft">Draft document</button>
       <button class="btn" id="copy">Copy as markdown</button>
       <button class="btn" id="reset">Reset examples</button>
     </div>
@@ -136,11 +144,12 @@ th,td{text-align:left;border-bottom:1px solid #e6dfea;padding:6px 8px 6px 0;vert
     <div id="peek" hidden></div>
   </section>
 </main>
+<footer class="band">Juno is a class prototype for Product School, not a Medallia product. All data shown is synthetic.</footer>
 
 <script>
 {
 const DEF = {
-note: `Okay, quick one for Friday's review. I want to pitch an AI "why did this change" panel on our dashboards. Right now, when a score drops, users leave us for Excel to figure out why. The ticket data shows it and the discovery interviews show it too. It's killing our time to insight. The idea: the panel names the drivers behind the change, right on the dashboard, so nobody has to export. I don't want a build commitment yet, I want a two-week spike. I think we can ship it in Q1 since we already agreed on drill-downs. And honestly this should help us hit our Q3 retention target. Oh, and one customer asked for AI summaries, which is basically the same thing, so everyone wants this. The ask: two engineers for two weeks and a design partner, decided at Friday's review.`,
+note: `Okay, notes from today's roadmap sync. I want to pitch an AI "why did this change" panel on our dashboards. Right now, when a score drops, users leave us for Excel to figure out why. The ticket data shows it and the discovery interviews show it too. It's killing our time to insight. The idea: the panel names the drivers behind the change, right on the dashboard, so nobody has to export. I don't want a build commitment yet, I want a two-week spike. I think we can ship it in Q1 since we already agreed on drill-downs. And honestly this should help us hit our Q3 retention target. Oh, and one customer asked for AI summaries, which is basically the same thing, so everyone wants this. The ask: two engineers for two weeks and a design partner, decided at our next roadmap review.`,
 ctx: `STR-01 Strategy: FY27 reporting priority is reducing time to insight for frontline managers. GenAI and agentic features are the lead investment. (Oct 2026)
 DEC-031 Decision: Driver drill-downs deferred to Q2 FY27 pending data-platform work. Owner: Reporting PM lead. (Oct 2026)
 DEC-034 Decision: New reporting features ship to the Enterprise tier first. (Nov 2026)
@@ -187,7 +196,7 @@ const EX = {"title":"Show the why, not just the drop","layout":"bullets",
 "proposal":[{"lead":"The panel","text":"an AI panel on dashboards that names the drivers behind a score change, so nobody has to export.","cites":["PM notes","GLO-005"]},{"lead":"The bet","text":"a two-week spike first. No build commitment yet.","cites":["PM notes"]}],
 "whyNow":[{"lead":"Strategy","text":"GenAI features that cut time to insight are the lead FY27 investment.","cites":["STR-01"]},{"lead":"Audience","text":"new reporting features ship to Enterprise first, so that's who the spike targets.","cites":["DEC-034"]}],
 "risks":[{"lead":"Capacity","text":"the data platform is committed through Q1, and drill-downs are deferred to Q2. A Q1 ship needs a trade.","cites":["RSK-002","DEC-031"]},{"lead":"Open","text":"do users trust an AI explanation of a score change? No evidence either way yet.","cites":[]}],
-"ask":[{"lead":"What I need from you","text":"two engineers for two weeks and one design partner, decided at Friday's review.","cites":["PM notes"]}],
+"ask":[{"lead":"What I need from you","text":"two engineers for two weeks and one design partner, decided at our next roadmap review.","cites":["PM notes"]}],
 "factTrace":[{"claim":"31 of 240 Q3 reporting tickets cite exporting to Excel","source":"EVD-014"},{"claim":"4 of 9 interviews describe the workaround, plus verbatim","source":"EVD-022"},{"claim":"38% of weekly active users export weekly","source":"MET-009"},{"claim":"Median 3.4 days to first exported analysis","source":"MET-007"},{"claim":"Definition of time to insight","source":"GLO-003"},{"claim":"Definition of driver","source":"GLO-005"},{"claim":"Time to insight and GenAI are FY27 priorities","source":"STR-01"},{"claim":"Enterprise tier ships first","source":"DEC-034"},{"claim":"Drill-downs deferred to Q2","source":"DEC-031"},{"claim":"Data platform committed through Q1","source":"RSK-002"},{"claim":"Proposal, spike scope and ask","source":"PM notes"}],
 "flags":{"notInContext":[{"claim":"\"this should help us hit our Q3 retention target\"","entryNeeded":"A metric entry with the Q3 retention target's value and owner."}],"conflicts":[{"voiceNote":"\"we can ship it in Q1 since we already agreed on drill-downs\"","contextId":"DEC-031","contextSays":"Driver drill-downs deferred to Q2 FY27 pending data-platform work."}],"weak":[{"claim":"\"one customer asked for AI summaries ... so everyone wants this\"","why":"One retail account in one source type (EVD-027). Left out of the evidence, and it can't support \"everyone wants this\"."}]},
 "voiceChoices":["Led with the ask (profile: opening).","Bullets with bold lead-ins and short sentences (profile: structure).","One stat up front: 31 of 240 tickets (profile: evidence style).","Closed with \"What I need from you\" (signature move).","Kept your phrase \"leave us for Excel\" from your notes."]};
@@ -229,7 +238,7 @@ function render(){
     ...[...bad].map(c=>`<div class="flag"><span class="tag">Citation check failed</span><br><span class="badcite">${esc(c)}</span> is cited in the draft but isn't in the context file. Treat that claim as unverified.</div>`)].join("")||"<p>None.</p>";
   const trace=(o.factTrace||[]).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.claim)}</td><td>${chips([r.source],m)}</td></tr>`).join("");
   const today=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
-  sheet.innerHTML=`<h2>${esc(o.title||"Untitled")}</h2><p class="by">${isExample?"Example draft for the sample inputs · press Draft one-pager for a fresh one":`Draft by Juno · ${esc(today)}`}</p>${body}
+  sheet.innerHTML=`<h2>${esc(o.title||"Untitled")}</h2><p class="by">${isExample?"Example draft for the sample inputs · press Draft document for a fresh one":`Draft by Juno · ${esc(today)}`}</p>${body}
   <div class="notes"><h3>Drafting notes (for the PM only, remove before sending)</h3>
   <h3>Fact trace</h3><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Claim in draft</th><th>Source</th></tr></thead><tbody>${trace||`<tr><td colspan="3">None.</td></tr>`}</tbody></table></div>
   <h3>Flags</h3>${flags}
@@ -290,7 +299,7 @@ let sampleP=null;
 function getSample(){if(!sampleP)sampleP=window.claude?.use?window.claude.use("sample").catch(()=>null):Promise.resolve(null);return sampleP}
 
 async function draft(){
-  if(!note.value.trim())return refusal("No notes were provided. Share a voice note transcript or written notes saying what this one-pager should say.");
+  if(!note.value.trim())return refusal("No notes were provided. Share a voice note transcript or written notes saying what this document should say.");
   if(!Object.keys(ctxMap()).length)return refusal("No context file was provided. Juno drafts only from the team's shared context, so share it to continue.");
   const btn=$("#draft");btn.disabled=true;const t0=Date.now();
   const tick=setInterval(()=>status.textContent=`Drafting… ${Math.round((Date.now()-t0)/1000)}s`,1000);
@@ -350,7 +359,7 @@ voice.addEventListener("input",()=>{profiles[who.value]=voice.value;save()});
 note.addEventListener("input",save);ctx.addEventListener("input",()=>{save();render()});
 $("#draft").addEventListener("click",draft);
 $("#build").addEventListener("click",build);
-$("#copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(md());status.textContent="Copied the one-pager and drafting notes as markdown."}catch(e){status.textContent="Copy was blocked by the browser."}});
+$("#copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(md());status.textContent="Copied the draft and drafting notes as markdown."}catch(e){status.textContent="Copy was blocked by the browser."}});
 $("#reset").addEventListener("click",()=>{note.value=DEF.note;ctx.value=DEF.ctx;profiles={a:DEF.a,b:DEF.b,c:profiles.c};who.value="a";voice.value=DEF.a;out=EX;isExample=true;peek.hidden=true;render();save();status.textContent="Sample inputs and example draft restored."});
 
 const MAXB=500000;
@@ -379,7 +388,7 @@ if(window.claude?.use)window.claude.use("dictation").then(d=>{if(!d)return;dict=
 load();render();
 if(!window.claude?.use){const d=$("#draft");d.disabled=true;d.title="Live drafting works in the claude.ai version";
   status.textContent="View-only demo: explore the example draft, citations and flags. For live drafting, open the ";
-  const l=document.createElement("a");l.href=LIVE;l.textContent="claude.ai version";l.style.color="var(--rose)";status.append(l,".")}
+  const l=document.createElement("a");l.href=LIVE;l.textContent="claude.ai version";status.append(l,".")}
 }
 </script>
 </body>
