@@ -4,9 +4,15 @@
 
 ## Prototype link
 
-https://claude.ai/artifact/WhAg27hwVFv9stvhV9CcGq
+- **Live prototype (claude.ai):** https://claude.ai/artifact/WhAg27hwVFv9stvhV9CcGq
+  - The full working version: live drafting with Claude, and dictation.
+  - It starts private, so share it from its page on claude.ai before a stranger opens it.
+- **View-only demo (GitHub Pages):** https://jhudak-medallia.github.io/juno-pm/02-prototype/
+  - Anyone can open it. It shows the example draft, citation chips, flags, voice profiles, and note upload.
+  - Live drafting and dictation are off, because they only work inside claude.ai.
+  - The page's source is [`index.html`](index.html) in this folder.
 
-_Built with Claude Code and published as a Claude artifact. It starts private, so share it from its page on claude.ai before a stranger opens it. All inputs on the page are synthetic sample data._
+_Built with Claude Code. All inputs on the page are synthetic sample data._
 
 ## What it demonstrates
 
