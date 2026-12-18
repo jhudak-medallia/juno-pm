@@ -17,7 +17,11 @@ The agent can run as many loops as instructed by the user to refine the content 
 The memory should be confined to the specific document that is being produced to prevent any leakage from past documents. Shared context files should be the source of cross pollination between documents as needed.
 
 ## 05 · Permissions
-The agent can generate documentation based on the information provided to it by the end user. There are no specific permission checks that need to happen as part of its tooling.
+The agent can generate documentation based on the information provided to it by the end user. Its permissions fall into three levels:
+
+- **Read:** The agent can read the uploaded context files and linked files in the GitHub repo without asking. It does not change these source files.
+- **Draft:** The agent can create and revise draft documents without asking, as part of the refinement loop with the PM.
+- **Publish:** The agent can publish a document only after the PM has reviewed the draft and explicitly approved it.
 
 ## 06 · Verification
 The agent should always check its work while generating the document, but ultimately refinement and verification is the responsibility of the end user to make sure that the produced document is factually correct.
