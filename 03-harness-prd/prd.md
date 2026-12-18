@@ -34,7 +34,7 @@ The agent will be able to see all uploaded context files as well as linked files
 
 - **No notes, or no context file:** Juno does not draft. It shows the skill file's refusal wording.
 - **An uploaded file that isn't plain text, or is over 500 KB:** the file is skipped and named to the PM.
-- **A linked repo file that can't be reached:** open decision. See Open decisions below.
+- **A linked repo file that can't be reached:** Juno drafts without the file and says so, naming the file it left out. This applies once the repo read is built.
 
 **How fresh must it be**
 
@@ -69,7 +69,12 @@ The agent can run as many loops as instructed by the user to refine the content 
 
 The agent should generate the document in 60 seconds or less. The cost to generate a document should not deviate more than 20% from the average.
 
-**Where the build stands:** the page shows how many seconds each draft took. It has no 60-second limit, and it does not measure cost, so there is no average yet. What happens at 60 seconds and how the average is measured are open decisions. See Open decisions below.
+- **Past 60 seconds:** Juno keeps going and shows the PM a warning. It does not stop the draft.
+- **How cost is measured:** by AI token spend.
+- **How the average is taken:** it accumulates from all historical transactions, and starts counting after 10 completed loops. Until then there is no average and no deviation warning, so the first transactions can't skew the average or trigger a warning.
+- **Past 20% deviation:** Juno shows a warning.
+
+**Where the build stands:** the page shows how many seconds each draft took. It has no 60-second warning, and it does not measure token spend, so there is no average yet. See Gaps the audit found.
 
 ## 04 Memory · Data Requirements
 
@@ -137,7 +142,7 @@ Any capability not in the verb list above, and any action tiered `blocked`. Both
 
 ## Gaps the audit found
 
-_Checked against `02-prototype/prototype.md` and the page source in `02-prototype/index.html`. The harness gaps from the first audit are fixed in the sections above. What remains is the prototype gaps, and three decisions the harness still needs from a human._
+_Checked against `02-prototype/prototype.md` and the page source in `02-prototype/index.html`. The harness gaps from the first audit are fixed in the sections above, and the three open decisions are answered there. What remains is the prototype gaps._
 
 ### Prototype gaps still open
 
@@ -149,14 +154,8 @@ _Checked against `02-prototype/prototype.md` and the page source in `02-prototyp
 | 4 | **04 Memory · Expiry and write rules** (prioritize recent memory across iterations) | No iterations are remembered, so there is nothing to rank by recency. | Once the Revise loop in row 2 exists, keep that document's feedback history and send the latest first. |
 | 5 | **05 Permissions · write = confirm** | There is no publish action. Copy as markdown is the only way a draft leaves the page, and it runs with no confirmation. | Add a confirm step to Copy as markdown that shows any open flags first. |
 | 6 | **06 Verification · The check before output ships** | The page checks that each cited ID exists in the context file. A claim with no citation is not flagged. | Flag any sentence in a fact section that carries no citation. |
-
-### Open decisions
-
-_The build doesn't answer these, so the audit did not fill them in._
-
-1. **01 Context:** what Juno does when a linked repo file can't be reached (refuse to draft, or draft without it and say so).
-2. **03 Loop:** what happens when a draft passes 60 seconds (stop and report, or keep going with a warning).
-3. **03 Loop:** how the cost of a draft is measured, and over what period the average is taken.
+| 7 | **03 Loop · Latency target** (keep going with a warning past 60 seconds) | The page counts the seconds while drafting, but shows no warning at 60. | Show a warning once a draft passes 60 seconds, and keep drafting. |
+| 8 | **03 Loop · Cost target** (token spend within 20% of the historical average, after 10 completed loops) | Token spend is not measured or stored, so there is no average and no warning. | Record the token spend of each draft, and warn on a 20% deviation once 10 loops have completed. |
 
 ### What the audit could not check
 
